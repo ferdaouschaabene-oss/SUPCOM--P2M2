@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SUP'COM — Projet 2 : GeoAI Intelligent Assistant</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & PALETTE INSTITUTIONNELLE SUP'COM
+       ========================================================================== */
+    :root {
+      --red-primary: #c81d25;
+      --red-dark: #9e141b;
+      --red-soft: #fdf2f2;
+      --red-border: #f3c6c9;
+
+      --navy-primary: #0f2544;
+      --navy-dark: #09172c;
+      --navy-soft: #eef2f7;
+
+      --bg-page: #f5f7fa;
+      --bg-surface: #ffffff;
+      --border-subtle: #dce3ec;
+
+      --text-main: #1b2638;
+      --text-muted: #52627a;
+      --text-on-dark: #ffffff;
+      --text-on-dark-muted: #cbd5e1;
+
+      --a1-bg: #e8f1fb;
+      --a1-text: #0f3d7a;
+      --a1-border: #bfd6f6;
+
+      --a2-bg: #f6eefb;
+      --a2-text: #5b2182;
+      --a2-border: #dec6f2;
+
+      --status-upcoming-bg: #eef2f7;
+      --status-upcoming-text: #334e68;
+      --status-active-bg: #fff4e5;
+      --status-active-text: #9a3412;
+      --status-passed-bg: #e6f4ea;
+      --status-passed-text: #137333;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(9, 23, 44, 0.06);
+      --shadow-md: 0 4px 14px rgba(9, 23, 44, 0.08);
+      --transition: 0.2s ease;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      margin-top: 0;
+      color: var(--navy-primary);
+      line-height: 1.3;
+    }
+
+    p {
+      margin-top: 0;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--red-primary);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ==========================================================================
+       EN-TÊTE INSTITUTIONNEL TYPOGRAPHIQUE (STRICTEMENT SANS LOGO)
+       ========================================================================== */
+    .site-header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-primary) 100%);
+      color: var(--text-on-dark);
+      border-bottom: 4px solid var(--red-primary);
+      padding: 2rem 0 1.85rem;
+    }
+
+    .header-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .brand-title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .institution-acronym {
+      font-size: 1.95rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .promo-badge {
+      display: inline-block;
+      background-color: var(--red-primary);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .institution-fullname {
+      font-size: 0.95rem;
+      color: var(--text-on-dark-muted);
+      font-weight: 400;
+    }
+
+    .header-summary-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-md);
+    }
+
+    .header-meta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-meta-label {
+      color: var(--text-on-dark-muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .header-meta-value {
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 0.92rem;
+    }
+
+    .btn-shortcut {
+      background-color: var(--red-primary);
+      color: #ffffff;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: background-color var(--transition), transform var(--transition);
+    }
+
+    .btn-shortcut:hover {
+      background-color: var(--red-dark);
+      transform: translateY(-1px);
+    }
+
+    .project-code-pill {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #ffd7d9;
+      margin-bottom: 0.35rem;
+    }
+
+    .project-title {
+      color: #ffffff;
+      font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+      font-weight: 700;
+      margin: 0 0 0.45rem;
+      max-width: 980px;
+    }
+
+    .project-subtitle {
+      color: var(--text-on-dark-muted);
+      font-size: 0.98rem;
+      margin: 0;
+      max-width: 860px;
+    }
+
+    /* ==========================================================================
+       NAVIGATION PAR ONGLETS ACCESSIBLES
+       ========================================================================== */
+    .tabs-nav-wrapper {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tablist {
+      display: flex;
+      gap: 0.25rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding: 0.45rem 0 0;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.85rem 1.2rem;
+      white-space: nowrap;
+      transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--navy-primary);
+      background-color: var(--navy-soft);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--red-primary);
+      border-bottom-color: var(--red-primary);
+      background-color: transparent;
+    }
+
+    /* ==========================================================================
+       CONTENU PRINCIPAL & CARTES
+       ========================================================================== */
+    main {
+      padding: 2rem 0 3.5rem;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--navy-primary);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--navy-soft);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .section-title-accent {
+      display: inline-block;
+      width: 6px;
+      height: 1.2rem;
+      background-color: var(--red-primary);
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* Comparaison des 2 approches */
+    .approaches-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.15rem;
+      margin-top: 1.15rem;
+    }
+
+    .approach-card {
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-page);
+    }
+
+    .approach-card.is-a1 {
+      border-top: 4px solid var(--navy-primary);
+    }
+
+    .approach-card.is-a2 {
+      border-top: 4px solid var(--red-primary);
+    }
+
+    .approach-pill {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.55rem;
+    }
+
+    .pill-a1 {
+      background-color: var(--a1-bg);
+      color: var(--a1-text);
+      border: 1px solid var(--a1-border);
+    }
+
+    .pill-a2 {
+      background-color: var(--a2-bg);
+      color: var(--a2-text);
+      border: 1px solid var(--a2-border);
+    }
+
+    .approach-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .approach-card p {
+      font-size: 0.93rem;
+      color: var(--text-main);
+      margin-bottom: 0;
+    }
+
+    /* Bases de données */
+    .datasets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+
+    .dataset-card {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .dataset-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--navy-primary);
+      margin: 0;
+    }
+
+    .dataset-role {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Sélecteur interactif de méthodologie */
+    .method-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-btn {
+      background-color: var(--navy-soft);
+      color: var(--navy-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.5rem 1rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .filter-btn:hover {
+      background-color: #dfe7f2;
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background-color: var(--navy-primary);
+      color: #ffffff;
+      border-color: var(--navy-primary);
+    }
+
+    .methodology-block {
+      margin-bottom: 1.5rem;
+    }
+
+    .methodology-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .methodology-block[hidden] {
+      display: none;
+    }
+
+    .methodology-subtitle {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .methodology-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .methodology-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.95rem;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.15rem;
+    }
+
+    .step-number {
+      flex-shrink: 0;
+      width: 1.95rem;
+      height: 1.95rem;
+      border-radius: 50%;
+      background-color: var(--navy-primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.1rem;
+    }
+
+    .step-number.is-a2 {
+      background-color: var(--red-primary);
+    }
+
+    .step-content strong {
+      color: var(--navy-primary);
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .step-content p {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--text-main);
+    }
+
+    /* Résultats attendus */
+    .expected-result-box {
+      background: linear-gradient(to right, var(--red-soft), #ffffff);
+      border: 1px solid var(--red-border);
+      border-left: 5px solid var(--red-primary);
+      border-radius: var(--radius-md);
+      padding: 1.35rem 1.5rem;
+    }
+
+    .expected-result-box h3 {
+      color: var(--red-dark);
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.65rem;
+    }
+
+    .expected-list {
+      margin: 0 0 0.85rem;
+      padding-left: 1.2rem;
+    }
+
+    .expected-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    .expected-note {
+      margin: 0;
+      font-weight: 600;
+      color: var(--navy-dark);
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       ONGLET 2 — ÉCHÉANCES & TIMELINE
+       ========================================================================== */
+    .progress-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--navy-primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background-color: var(--navy-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy-primary), var(--red-primary));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-dates {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-top: 0.55rem;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+      margin: 0;
+      list-style: none;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 0.65rem;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      width: 3px;
+      background-color: var(--border-subtle);
+    }
+
+    .timeline-item {
+      position: relative;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .timeline-item.is-final {
+      border-color: var(--red-border);
+      background-color: var(--red-soft);
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -1.8rem;
+      top: 1.35rem;
+      width: 1rem;
+      height: 1rem;
+      border-radius: 50%;
+      background-color: var(--navy-primary);
+      border: 3px solid var(--bg-page);
+      box-shadow: 0 0 0 2px var(--navy-primary);
+    }
+
+    .timeline-item.is-final .timeline-dot {
+      background-color: var(--red-primary);
+      box-shadow: 0 0 0 2px var(--red-primary);
+    }
+
+    .timeline-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .timeline-date {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--navy-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .timeline-item.is-final .timeline-date {
+      color: var(--red-dark);
+    }
+
+    .status-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status-upcoming {
+      background-color: var(--status-upcoming-bg);
+      color: var(--status-upcoming-text);
+    }
+
+    .status-active {
+      background-color: var(--status-active-bg);
+      color: var(--status-active-text);
+    }
+
+    .status-passed {
+      background-color: var(--status-passed-bg);
+      color: var(--status-passed-text);
+    }
+
+    .timeline-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: var(--navy-dark);
+    }
+
+    .timeline-desc {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       ONGLET 3 — BARÈME & GRILLE D'ÉVALUATION
+       ========================================================================== */
+    .rubric-bars {
+      display: grid;
+      gap: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .rubric-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .rubric-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      font-size: 0.93rem;
+    }
+
+    .rubric-bar-label {
+      font-weight: 600;
+      color: var(--navy-dark);
+    }
+
+    .rubric-bar-pts {
+      font-weight: 700;
+      color: var(--red-primary);
+      white-space: nowrap;
+    }
+
+    .rubric-bar-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--navy-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .rubric-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy-primary), var(--red-primary));
+      border-radius: 999px;
+    }
+
+    .rubric-total-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--navy-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.8rem 1.1rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: var(--bg-surface);
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.85rem 0.95rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    thead th {
+      background-color: var(--navy-primary);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tbody tr:hover {
+      background-color: var(--bg-page);
+    }
+
+    .lvl-insuffisant { border-top: 3px solid var(--red-primary); }
+    .lvl-satisfaisant { border-top: 3px solid #d97706; }
+    .lvl-tresbien { border-top: 3px solid #2563eb; }
+    .lvl-excellent { border-top: 3px solid #137333; }
+
+    /* ==========================================================================
+       ONGLET 4 — DÉPÔT, COMPTE À REBOURS, NOMMAGE & CHECKLIST
+       ========================================================================== */
+    .countdown-panel {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy-primary));
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .countdown-panel.is-closed {
+      background: linear-gradient(135deg, #5c0b10, var(--red-dark));
+    }
+
+    .countdown-status-badge {
+      display: inline-block;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      margin-bottom: 0.75rem;
+    }
+
+    .countdown-panel.is-closed .countdown-status-badge {
+      background-color: #ffffff;
+      color: var(--red-dark);
+    }
+
+    .countdown-heading {
+      color: #ffffff;
+      font-size: 1.2rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(70px, 130px));
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .countdown-unit {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 0.5rem;
+    }
+
+    .countdown-value {
+      display: block;
+      font-size: clamp(1.6rem, 4vw, 2.35rem);
+      font-weight: 800;
+      font-family: var(--font-mono);
+      line-height: 1.1;
+    }
+
+    .countdown-label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-on-dark-muted);
+      margin-top: 0.35rem;
+    }
+
+    .countdown-note {
+      font-size: 0.9rem;
+      color: var(--text-on-dark-muted);
+      margin: 0;
+    }
+
+    .deposit-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .btn-primary-red {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--red-primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 0.85rem 1.4rem;
+      border-radius: var(--radius-md);
+      border: none;
+      transition: background-color var(--transition), transform var(--transition);
+    }
+
+    .btn-primary-red:hover:not(:disabled) {
+      background-color: var(--red-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary-red:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--navy-soft);
+      color: var(--navy-primary);
+      border: 1px solid var(--border-subtle);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.82rem 1.15rem;
+      border-radius: var(--radius-md);
+      transition: background-color var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background-color: #dfe7f2;
+    }
+
+    .warning-box {
+      background-color: var(--red-soft);
+      border: 1px solid var(--red-border);
+      border-left: 5px solid var(--red-primary);
+      color: var(--red-dark);
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    /* Générateur de nommage */
+    .naming-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background-color: #ffffff;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--navy-primary);
+      box-shadow: 0 0 0 3px rgba(15, 37, 68, 0.12);
+    }
+
+    .preview-list {
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .preview-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.95rem;
+    }
+
+    .preview-code {
+      font-family: var(--font-mono);
+      font-size: 0.87rem;
+      color: var(--navy-dark);
+      word-break: break-all;
+    }
+
+    .btn-copy-sm {
+      background-color: var(--navy-primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.42rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .btn-copy-sm:hover {
+      background-color: var(--navy-dark);
+    }
+
+    /* Checklist interactive */
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.8rem 1rem;
+      transition: background-color var(--transition);
+    }
+
+    .checklist-item.is-checked {
+      background-color: #f0f9f2;
+      border-color: #b7dfc1;
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin-top: 0.2rem;
+      accent-color: var(--navy-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checklist-item label {
+      cursor: pointer;
+      font-size: 0.94rem;
+      flex: 1;
+    }
+
+    .checklist-item.is-checked label {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .checklist-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Notification Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background-color: var(--navy-dark);
+      color: #ffffff;
+      padding: 0.8rem 1.2rem;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--red-primary);
+      box-shadow: var(--shadow-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      padding: 1.5rem 0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .countdown-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .site-header {
+        padding: 1.5rem 0 1.4rem;
+      }
+      .card {
+        padding: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- En-tête institutionnel purement typographique -->
+  <header class="site-header" id="site-header"></header>
+
+  <!-- Navigation par onglets accessibles -->
+  <nav class="tabs-nav-wrapper" aria-label="Navigation du projet">
+    <div class="container">
+      <div class="tablist" role="tablist" id="tablist"></div>
+    </div>
+  </nav>
+
+  <!-- Contenu principal des 4 onglets -->
+  <main class="container">
+    <section id="panel-presentation" class="tab-panel" role="tabpanel" aria-labelledby="tab-presentation"></section>
+    <section id="panel-echeances" class="tab-panel" role="tabpanel" aria-labelledby="tab-echeances" hidden></section>
+    <section id="panel-bareme" class="tab-panel" role="tabpanel" aria-labelledby="tab-bareme" hidden></section>
+    <section id="panel-depot" class="tab-panel" role="tabpanel" aria-labelledby="tab-depot" hidden></section>
+  </main>
+
+  <!-- Pied de page -->
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <!-- Toast de confirmation -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURATION CENTRALISÉE UNIQUE (Aucune propriété de logo)
+       ========================================================================== */
+    const CONFIG = {
+      institution: "SUP'COM",
+      institutionFull: "École Supérieure des Communications de Tunis",
+      level: "2ème Année Ingénieur",
+      projectCode: "Projet 2",
+      title: "GeoAI Intelligent Assistant : Plateforme intelligente d'analyse et d'interprétation des images satellitaires",
+      subtitle: "Analyse automatisée d'images satellitaires par IA multimodale (VLM + RAG) ou IA décisionnelle (System One)",
+      startDate: "2026-12-29T00:00:00",
+      deadlineDate: "2027-05-30T23:59:59",
+      deadlineLabel: "Avant le 30 Mai 2027 (23h59)",
+      depositUrl: "https://drive.google.com/drive/folders/1AFfN3wis_ZRbmnUIjiR0MR6z5OcBNccf",
+      tabs: [
+        { id: "presentation", label: "1. Présentation" },
+        { id: "echeances", label: "2. Échéances" },
+        { id: "bareme", label: "3. Barème et Grille" },
+        { id: "depot", label: "4. Dépôt et Compte à rebours" }
+      ],
+      datasets: [
+        { name: "RSICD", approach: "Approche 1", role: "Description automatique d'images satellitaires (Image Captioning)" },
+        { name: "RSVQA", approach: "Approche 1", role: "Questions-réponses visuelles sur images de télédétection (Visual Question Answering)" },
+        { name: "LEVIR-CD", approach: "Approche 2", role: "Détection des changements géographiques multi-temporels (Change Detection)" },
+        { name: "xView", approach: "Approche 2", role: "Reconnaissance et détection d'objets sur images satellitaires haute résolution" }
+      ],
+      context: "L'exploitation des images satellitaires nécessite des compétences spécialisées en télédétection, traitement d'images et analyse géospatiale. Les avancées récentes en intelligence artificielle multimodale, générative et décisionnelle ouvrent de nouvelles perspectives pour automatiser l'interprétation de ces images et faciliter leur exploitation. Le projet propose d'explorer l'une de deux approches complémentaires — GeoAI conversationnelle (VLM + RAG) ou GeoAI décisionnelle (modèles System One) — afin de développer un système intelligent facilitant l'analyse et l'exploitation des données satellitaires.",
+      objectives: {
+        general: "Concevoir et développer une plateforme GeoAI intelligente capable d'analyser et d'interpréter des images satellitaires en exploitant les techniques récentes d'intelligence artificielle. Chaque équipe choisit et développe l'une des deux orientations suivantes :",
+        approach1: {
+          badge: "Approche 1 — VLM + RAG",
+          title: "Assistant GeoAI conversationnel basé sur les VLM et le RAG",
+          description: "Développer un assistant multimodal permettant à un utilisateur d'interroger des images satellitaires en langage naturel. Le système devra identifier les principaux objets et caractéristiques géographiques, répondre à des questions visuelles, générer des descriptions automatiques et enrichir ses réponses à partir d'une base documentaire spécialisée en télédétection."
+        },
+        approach2: {
+          badge: "Approche 2 — System One",
+          title: "Plateforme GeoAI autonome basée sur les modèles de décision System One",
+          description: "Développer un système intelligent capable d'analyser automatiquement des images satellitaires, de détecter les changements géographiques et les anomalies, puis de déterminer les situations nécessitant une surveillance particulière ou une analyse approfondie. Le système devra exploiter des modèles décisionnels, notamment Gemini Decision 2 et Jev, afin de produire des décisions structurées accompagnées d'estimations d'incertitude."
+        }
+      },
+      approaches: {
+        a1: {
+          id: "a1",
+          label: "Approche 1 : GeoAI conversationnelle basée sur les VLM et le RAG",
+          shortLabel: "Approche 1 (VLM + RAG)",
+          steps: [
+            {
+              title: "Préparation des données",
+              detail: "Exploiter RSICD pour la description automatique d'images satellitaires et RSVQA pour les tâches de questions-réponses visuelles."
+            },
+            {
+              title: "Extraction des caractéristiques visuelles",
+              detail: "Utiliser CLIP pour représenter les images et faciliter la recherche d'informations visuelles pertinentes."
+            },
+            {
+              title: "Intégration d'un modèle multimodal",
+              detail: "Expérimenter un VLM capable d'interpréter les images satellitaires et de répondre aux questions formulées en langage naturel."
+            },
+            {
+              title: "Développement d'un système RAG",
+              detail: "Constituer une base documentaire géospatiale et intégrer un mécanisme de recherche augmentée pour enrichir et contextualiser les réponses."
+            },
+            {
+              title: "Développement de l'interface conversationnelle",
+              detail: "Créer une application permettant de charger une image satellitaire, de poser des questions et de visualiser les résultats."
+            },
+            {
+              title: "Évaluation",
+              detail: "Mesurer la pertinence des réponses, la précision des descriptions et la capacité du système à limiter les hallucinations."
+            }
+          ]
+        },
+        a2: {
+          id: "a2",
+          label: "Approche 2 : GeoAI décisionnelle basée sur les modèles System One",
+          shortLabel: "Approche 2 (System One)",
+          steps: [
+            {
+              title: "Préparation des données",
+              detail: "Exploiter LEVIR-CD pour la détection des changements géographiques et xView pour la reconnaissance d'objets."
+            },
+            {
+              title: "Analyse des images satellitaires",
+              detail: "Développer un module de Computer Vision permettant d'identifier les changements et les objets d'intérêt."
+            },
+            {
+              title: "Construction d'un module décisionnel",
+              detail: "Définir les décisions possibles, telles que surveillance normale, analyse complémentaire ou transmission à un expert."
+            },
+            {
+              title: "Intégration des modèles System One",
+              detail: "Expérimenter des modèles décisionnels, notamment Gemini Decision 2 et Jev, pour générer des décisions structurées et des estimations probabilistes associées."
+            },
+            {
+              title: "Gestion de l'incertitude",
+              detail: "Définir des seuils permettant d'orienter les situations ambiguës vers un raisonnement plus approfondi ou une validation humaine."
+            },
+            {
+              title: "Évaluation comparative",
+              detail: "Comparer les performances décisionnelles des modèles System One avec celles d'un LLM classique et d'un système fondé sur des règles."
+            },
+            {
+              title: "Visualisation",
+              detail: "Développer une interface géographique présentant les anomalies détectées, leur niveau de priorité et les décisions recommandées."
+            }
+          ]
+        }
+      },
+      expectedResults: {
+        intro: "Le projet devra aboutir à un prototype fonctionnel de plateforme GeoAI intelligente, selon l'approche choisie :",
+        items: [
+          {
+            label: "Approche 1 (VLM + RAG)",
+            text: "Un assistant GeoAI multimodal permettant une interaction conversationnelle avec les images satellitaires, capable de répondre à des questions géospatiales et de générer des descriptions contextualisées."
+          },
+          {
+            label: "Approche 2 (System One)",
+            text: "Une plateforme GeoAI décisionnelle capable de détecter des changements et des anomalies dans les images satellitaires, d'évaluer leur importance et de recommander automatiquement des actions, tout en tenant compte de l'incertitude."
+          }
+        ],
+        footerNote: "Dans les deux cas, le prototype devra être accompagné d'une évaluation expérimentale rigoureuse sur les bases de données satellitaires de référence."
+      },
+      milestones: [
+        {
+          id: "j1",
+          period: "Fin Janvier 2027",
+          start: "2027-01-01T00:00:00",
+          end: "2027-01-31T23:59:59",
+          title: "Jalon 1 — Cadrage & choix d'approche (A1 ou A2)",
+          description: "Constitution des groupes, étude bibliographique ciblée, choix définitif entre l'Approche 1 (VLM + RAG) et l'Approche 2 (System One) et architecture préliminaire."
+        },
+        {
+          id: "j2",
+          period: "Fin Février 2027",
+          start: "2027-02-01T00:00:00",
+          end: "2027-02-28T23:59:59",
+          title: "Jalon 2 — Pipeline données & exploration (RSICD/RSVQA ou LEVIR-CD/xView)",
+          description: "Téléchargement, nettoyage, prétraitement et analyse exploratoire des bases de données satellitaires retenues, ainsi que mise en place de l'extraction visuelle (CLIP ou module CV)."
+        },
+        {
+          id: "j3",
+          period: "Mi-Avril 2027",
+          start: "2027-03-01T00:00:00",
+          end: "2027-04-15T23:59:59",
+          title: "Jalon 3 — Cœur IA : VLM + RAG (A1) ou CV + System One : Gemini Decision 2 / Jev (A2)",
+          description: "Implémentation et expérimentation du moteur principal : pipeline multimodal + base documentaire RAG pour A1, ou module décisionnel + gestion de l'incertitude pour A2."
+        },
+        {
+          id: "j4",
+          period: "Mi-Mai 2027",
+          start: "2027-04-16T00:00:00",
+          end: "2027-05-15T23:59:59",
+          title: "Jalon 4 — Intégration prototype & évaluation expérimentale",
+          description: "Développement de l'interface conversationnelle (A1) ou cartographique décisionnelle (A2), et conduite des évaluations quantitatives et comparatives complètes."
+        },
+        {
+          id: "j5",
+          period: "Avant le 30 Mai 2027 (23h59)",
+          start: "2027-05-16T00:00:00",
+          end: "2027-05-30T23:59:59",
+          isFinal: true,
+          title: "Jalon 5 — Remise finale sur Google Drive",
+          description: "Dépôt complet sur le dossier Google Drive officiel : code source reproductible, rapport technique PDF, présentation/démonstration et respect strict du nommage."
+        }
+      ],
+      rubric: [
+        {
+          criterion: "1. Données, prétraitement & extraction visuelle",
+          points: 4,
+          levels: {
+            insuffisant: "Datasets incomplets ou non exploités correctement ; absence de prétraitement structuré ou d'extraction visuelle fonctionnelle.",
+            satisfaisant: "RSICD/RSVQA (A1) ou LEVIR-CD/xView (A2) préparés de façon basique ; extraction CLIP ou module CV opérationnel avec limites.",
+            tresBien: "Prétraitement propre et reproductible ; représentations CLIP (A1) ou détection changements/objets (A2) fiables et bien paramétrées.",
+            excellent: "Pipeline de données exemplaire, splits rigoureux, gestion fine de la qualité satellitaire et extraction visuelle hautement performante."
+          }
+        },
+        {
+          criterion: "2. Architecture IA — VLM + RAG (A1) ou Modèles System One & Incertitude (A2)",
+          points: 6,
+          levels: {
+            insuffisant: "Architecture non fonctionnelle ; absence de RAG réel (A1) ou absence de modèle décisionnel / gestion d'incertitude (A2).",
+            satisfaisant: "VLM + RAG basique opérationnel (A1) ou intégration partielle de Gemini Decision 2 / Jev avec décisions simples (A2).",
+            tresBien: "Architecture cohérente : RAG géospatial pertinent réduisant les erreurs (A1) ou décisions structurées + seuils d'incertitude bien calibrés (A2).",
+            excellent: "Conception avancée et maîtrisée : synergie VLM+CLIP+RAG très précise (A1) ou couplage System One (Gemini Decision 2 / Jev) + escalade d'incertitude remarquable (A2)."
+          }
+        },
+        {
+          criterion: "3. Évaluation expérimentale & analyse critique/comparative",
+          points: 4,
+          levels: {
+            insuffisant: "Absence de protocole d'évaluation ou résultats non chiffrés / non justifiés.",
+            satisfaisant: "Évaluation basique sur un échantillon limité avec quelques métriques (précision/hallucinations A1 ou comparaison partielle A2).",
+            tresBien: "Protocole solide : mesure rigoureuse de la pertinence et des hallucinations (A1) ou comparaison claire System One vs LLM classique vs règles (A2).",
+            excellent: "Analyse expérimentale approfondie, métriques complètes, études d'ablation, analyse d'erreurs fine et discussion critique de très haut niveau."
+          }
+        },
+        {
+          criterion: "4. Prototype logiciel & interface utilisateur / cartographique",
+          points: 3,
+          levels: {
+            insuffisant: "Absence d'interface fonctionnelle ou prototype inutilisable en démonstration.",
+            satisfaisant: "Interface minimale permettant de tester un scénario simple (chargement d'image et affichage brut des sorties).",
+            tresBien: "Application fluide et claire : chat multimodal contextualisé (A1) ou carte interactive des anomalies, priorités et décisions (A2).",
+            excellent: "Prototype ergonomique, réactif, esthétique et complet, prêt pour une démonstration professionnelle en conditions réelles."
+          }
+        },
+        {
+          criterion: "5. Rapport technique, reproductibilité du code & soutenance",
+          points: 3,
+          levels: {
+            insuffisant: "Code non reproductible, absence de README ou rapport très lacunaire.",
+            satisfaisant: "Code fonctionnel mais peu documenté ; rapport couvrant l'essentiel avec des imprécisions méthodologiques.",
+            tresBien: "Dépôt propre et reproductible (README, dépendances), rapport bien structuré et soutenance claire.",
+            excellent: "Documentation exemplaire, code modulaire 100 % reproductible, rapport de qualité académique et présentation convaincante."
+          }
+        }
+      ],
+      namingRules: {
+        prefix: "SUPCOM_2A_P2_GeoAI",
+        deliverables: [
+          { label: "Archive complète du code source", pattern: "{PREFIX}_{APPROACH}_{GROUP}_{NAMES}.zip" },
+          { label: "Rapport technique (PDF)", pattern: "Rapport_{PREFIX}_{APPROACH}_{GROUP}_{NAMES}.pdf" },
+          { label: "Support de présentation / Démo", pattern: "Presentation_{PREFIX}_{APPROACH}_{GROUP}_{NAMES}.pdf" }
+        ]
+      },
+      checklist: [
+        { id: "p2-chk-1", text: "Approche choisie (Approche 1 : VLM + RAG ou Approche 2 : System One) clairement identifiée dans le rapport et le README." },
+        { id: "p2-chk-2", text: "Code source complet, propre et reproductible accompagné d'un fichier README.md et des dépendances (requirements.txt)." },
+        { id: "p2-chk-3", text: "Évaluation expérimentale complète documentée (pertinence/hallucinations pour A1, ou comparaison System One vs LLM vs règles pour A2)." },
+        { id: "p2-chk-4", text: "Rapport technique final relu et exporté au format PDF." },
+        { id: "p2-chk-5", text: "Support de présentation et captures ou vidéo de démonstration du prototype inclus." },
+        { id: "p2-chk-6", text: "Noms de tous les fichiers conformes aux règles de nommage SUP'COM avant dépôt sur Google Drive." }
+      ]
+    };
+
+    /* ==========================================================================
+       UTILITAIRES
+       ========================================================================== */
+    const STORAGE_KEY = "supcom_p2_geoai_assistant_checklist_v1";
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2600);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = text;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        showToast(successMsg || "Copié dans le presse-papiers.");
+      } catch (err) {
+        showToast("Impossible de copier automatiquement.");
+      }
+    }
+
+    function isValidHttpUrl(value) {
+      if (!value || typeof value !== "string") return false;
+      const trimmed = value.trim();
+      if (!trimmed) return false;
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function sanitizeToken(raw, fallback) {
+      const cleaned = String(raw || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      return cleaned || fallback;
+    }
+
+    /* ==========================================================================
+       RENDU EN-TÊTE, ONGLETS ET FOOTER
+       ========================================================================== */
+    function renderHeader() {
+      const header = document.getElementById("site-header");
+      header.innerHTML = `
+        <div class="container">
+          <div class="header-top-row">
+            <div class="brand-block">
+              <div class="brand-title-line">
+                <span class="institution-acronym">${escapeHtml(CONFIG.institution)}</span>
+                <span class="promo-badge">${escapeHtml(CONFIG.level)}</span>
+              </div>
+              <span class="institution-fullname">${escapeHtml(CONFIG.institutionFull)}</span>
+            </div>
+            <div class="header-summary-box">
+              <div class="header-meta-group">
+                <div class="header-meta-item">
+                  <span class="header-meta-label">Date limite</span>
+                  <span class="header-meta-value">Avant le 30 Mai 2027</span>
+                </div>
+                <div class="header-meta-item">
+                  <span class="header-meta-label">Parcours</span>
+                  <span class="header-meta-value">2 approches au choix</span>
+                </div>
+              </div>
+              <button type="button" class="btn-shortcut" id="btn-go-deposit">
+                Dépôt &amp; Compte à rebours &rarr;
+              </button>
+            </div>
+          </div>
+          <span class="project-code-pill">${escapeHtml(CONFIG.projectCode)}</span>
+          <h1 class="project-title">${escapeHtml(CONFIG.title)}</h1>
+          <p class="project-subtitle">${escapeHtml(CONFIG.subtitle)}</p>
+        </div>
+      `;
+
+      document.getElementById("btn-go-deposit").addEventListener("click", () => {
+        activateTab("depot", true);
+      });
+    }
+
+    function renderTabsNav() {
+      const tablist = document.getElementById("tablist");
+      tablist.innerHTML = CONFIG.tabs.map((tab, index) => `
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-${tab.id}"
+          aria-controls="panel-${tab.id}"
+          aria-selected="${index === 0 ? "true" : "false"}"
+          tabindex="${index === 0 ? "0" : "-1"}"
+          data-tab-id="${tab.id}"
+        >
+          ${escapeHtml(tab.label)}
+        </button>
+      `).join("");
+
+      const buttons = Array.from(tablist.querySelectorAll('[role="tab"]'));
+
+      buttons.forEach((btn, idx) => {
+        btn.addEventListener("click", () => activateTab(btn.dataset.tabId, false));
+
+        btn.addEventListener("keydown", (e) => {
+          let targetIndex = null;
+          if (e.key === "ArrowRight") targetIndex = (idx + 1) % buttons.length;
+          else if (e.key === "ArrowLeft") targetIndex = (idx - 1 + buttons.length) % buttons.length;
+          else if (e.key === "Home") targetIndex = 0;
+          else if (e.key === "End") targetIndex = buttons.length - 1;
+
+          if (targetIndex !== null) {
+            e.preventDefault();
+            activateTab(buttons[targetIndex].dataset.tabId, false);
+            buttons[targetIndex].focus();
+          }
+        });
+      });
+    }
+
+    function activateTab(tabId, scrollToNav) {
+      const buttons = document.querySelectorAll('[role="tab"]');
+      const panels = document.querySelectorAll('[role="tabpanel"]');
+
+      buttons.forEach((btn) => {
+        const isSelected = btn.dataset.tabId === tabId;
+        btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+        btn.setAttribute("tabindex", isSelected ? "0" : "-1");
+      });
+
+      panels.forEach((panel) => {
+        panel.hidden = panel.id !== `panel-${tabId}`;
+      });
+
+      if (scrollToNav) {
+        const nav = document.querySelector(".tabs-nav-wrapper");
+        if (nav) nav.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    /* ==========================================================================
+       ONGLET 1 — PRÉSENTATION
+       ========================================================================== */
+    function renderPresentation() {
+      const panel = document.getElementById("panel-presentation");
+
+      const datasetsHtml = CONFIG.datasets.map((ds) => {
+        const isA1 = ds.approach === "Approche 1";
+        return `
+          <article class="dataset-card">
+            <span class="approach-pill ${isA1 ? "pill-a1" : "pill-a2"}">${escapeHtml(ds.approach)}</span>
+            <h3 class="dataset-name">${escapeHtml(ds.name)}</h3>
+            <p class="dataset-role">${escapeHtml(ds.role)}</p>
+          </article>
+        `;
+      }).join("");
+
+      const a1StepsHtml = CONFIG.approaches.a1.steps.map((s, i) => `
+        <li class="methodology-step">
+          <span class="step-number" aria-hidden="true">${i + 1}</span>
+          <div class="step-content">
+            <strong>${escapeHtml(s.title)}</strong>
+            <p>${escapeHtml(s.detail)}</p>
+          </div>
+        </li>
+      `).join("");
+
+      const a2StepsHtml = CONFIG.approaches.a2.steps.map((s, i) => `
+        <li class="methodology-step">
+          <span class="step-number is-a2" aria-hidden="true">${i + 1}</span>
+          <div class="step-content">
+            <strong>${escapeHtml(s.title)}</strong>
+            <p>${escapeHtml(s.detail)}</p>
+          </div>
+        </li>
+      `).join("");
+
+      const expectedItemsHtml = CONFIG.expectedResults.items.map((item) => `
+        <li><strong>${escapeHtml(item.label)} :</strong> ${escapeHtml(item.text)}</li>
+      `).join("");
+
+      panel.innerHTML = `
+        <article class="card">
+          <h2 class="section-title"><span class="section-title-accent"></span>1. Contexte</h2>
+          <p>${escapeHtml(CONFIG.context)}</p>
+        </article>
+
+        <article class="card">
+          <h2 class="section-title"><span class="section-title-accent"></span>2. Objectif du projet &amp; 2 orientations au choix</h2>
+          <p>${escapeHtml(CONFIG.objectives.general)}</p>
+          <div class="approaches-compare-grid">
+            <div class="approach-card is-a1">
+              <span class="approach-pill pill-a1">${escapeHtml(CONFIG.objectives.approach1.badge)}</span>
+              <h3>${escapeHtml(CONFIG.objectives.approach1.title)}</h3>
+              <p>${escapeHtml(CONFIG.objectives.approach1.description)}</p>
+            </div>
+            <div class="approach-card is-a2">
+              <span class="approach-pill pill-a2">${escapeHtml(CONFIG.objectives.approach2.badge)}</span>
+              <h3>${escapeHtml(CONFIG.objectives.approach2.title)}</h3>
+              <p>${escapeHtml(CONFIG.objectives.approach2.description)}</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2 class="section-title"><span class="section-title-accent"></span>Bases de données de référence</h2>
+          <div class="datasets-grid">${datasetsHtml}</div>
+        </article>
+
+        <article class="card">
+          <h2 class="section-title"><span class="section-title-accent"></span>3. Méthodologie détaillée</h2>
+          <div class="method-filter-bar" role="group" aria-label="Filtrer la méthodologie par approche">
+            <button type="button" class="filter-btn" data-filter="both" aria-pressed="true">Les deux approches</button>
+            <button type="button" class="filter-btn" data-filter="a1" aria-pressed="false">Approche 1 (VLM + RAG)</button>
+            <button type="button" class="filter-btn" data-filter="a2" aria-pressed="false">Approche 2 (System One)</button>
+          </div>
+
+          <div class="methodology-block" id="method-block-a1">
+            <h3 class="methodology-subtitle">
+              <span class="approach-pill pill-a1">6 étapes</span>
+              ${escapeHtml(CONFIG.approaches.a1.label)}
+            </h3>
+            <ol class="methodology-list">${a1StepsHtml}</ol>
+          </div>
+
+          <div class="methodology-block" id="method-block-a2">
+            <h3 class="methodology-subtitle">
+              <span class="approach-pill pill-a2">7 étapes</span>
+              ${escapeHtml(CONFIG.approaches.a2.label)}
+            </h3>
+            <ol class="methodology-list">${a2StepsHtml}</ol>
+          </div>
+        </article>
+
+        <div class="expected-result-box">
+          <h3>4. Résultats attendus</h3>
+          <p>${escapeHtml(CONFIG.expectedResults.intro)}</p>
+          <ul class="expected-list">${expectedItemsHtml}</ul>
+          <p class="expected-note">${escapeHtml(CONFIG.expectedResults.footerNote)}</p>
+        </div>
+      `;
+
+      const filterBtns = panel.querySelectorAll(".filter-btn");
+      const blockA1 = document.getElementById("method-block-a1");
+      const blockA2 = document.getElementById("method-block-a2");
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.filter;
+          filterBtns.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+          blockA1.hidden = mode === "a2";
+          blockA2.hidden = mode === "a1";
+        });
+      });
+    }
+
+    /* ==========================================================================
+       ONGLET 2 — ÉCHÉANCES
+       ========================================================================== */
+    function renderTimeline() {
+      const panel = document.getElementById("panel-echeances");
+      const nowTs = Date.now();
+      const startTs = new Date(CONFIG.startDate).getTime();
+      const endTs = new Date(CONFIG.deadlineDate).getTime();
+
+      let progressPct = 0;
+      let progressLabel = "Période de projet à venir (0 %)";
+      if (nowTs >= endTs) {
+        progressPct = 100;
+        progressLabel = "Échéance finale atteinte (100 %)";
+      } else if (nowTs > startTs) {
+        progressPct = Math.max(1, Math.min(99, Math.round(((nowTs - startTs) / (endTs - startTs)) * 100)));
+        progressLabel = `Avancement temporel : ${progressPct} %`;
+      }
+
+      const itemsHtml = CONFIG.milestones.map((m) => {
+        const mStart = new Date(m.start).getTime();
+        const mEnd = new Date(m.end).getTime();
+
+        let statusText = "À venir";
+        let statusClass = "status-upcoming";
+        if (nowTs > mEnd) {
+          statusText = "Échu";
+          statusClass = "status-passed";
+        } else if (nowTs >= mStart && nowTs <= mEnd) {
+          statusText = "En cours";
+          statusClass = "status-active";
+        }
+
+        return `
+          <li class="timeline-item ${m.isFinal ? "is-final" : ""}">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-meta">
+              <span class="timeline-date">${escapeHtml(m.period)}</span>
+              <span class="status-pill ${statusClass}">${statusText}</span>
+            </div>
+            <h3 class="timeline-title">${escapeHtml(m.title)}</h3>
+            <p class="timeline-desc">${escapeHtml(m.description)}</p>
+          </li>
+        `;
+      }).join("");
+
+      panel.innerHTML = `
+        <div class="progress-card">
+          <div class="progress-header">
+            <span>Progression temporelle du projet (${escapeHtml(CONFIG.level)})</span>
+            <span>${escapeHtml(progressLabel)}</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuenow="${progressPct}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" style="width: ${progressPct}%;"></div>
+          </div>
+          <div class="progress-dates">
+            <span>Lancement : 29 Décembre 2026</span>
+            <span>Échéance impérative : ${escapeHtml(CONFIG.deadlineLabel)}</span>
+          </div>
+        </div>
+
+        <article class="card">
+          <h2 class="section-title"><span class="section-title-accent"></span>Frise chronologique des 5 jalons</h2>
+          <ol class="timeline">${itemsHtml}</ol>
+        </article>
+      `;
+    }
+
+    /* ==========================================================================
+       ONGLET 3 — BARÈME ET GRILLE D'ÉVALUATION
+       ========================================================================== */
+    function renderRubric() {
+      const panel = document.getElementById("panel-bareme");
+      const totalPoints = CONFIG.rubric.reduce((sum, r) => sum + r.points, 0);
+
+      const barsHtml = CONFIG.rubric.map((r) => {
+        const pct = totalPoints > 0 ? Math.round((r.points / totalPoints) * 100) : 0;
+        return `
+          <div class="rubric-bar-row">
+            <div class="rubric-bar-header">
+              <span class="rubric-bar-label">${escapeHtml(r.criterion)}</span>
+              <span class="rubric-bar-pts">${r.points} / ${totalPoints} pts (${pct} %)</span>
+            </div>
+            <div class="rubric-bar-track">
+              <div class="rubric-bar-fill" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const matrixRowsHtml = CONFIG.rubric.map((r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.criterion)}</strong><br><small style="color:var(--text-muted);">(${r.points} pts)</small></td>
+          <td>${escapeHtml(r.levels.insuffisant)}</td>
+          <td>${escapeHtml(r.levels.satisfaisant)}</td>
+          <td>${escapeHtml(r.levels.tresBien)}</td>
+          <td>${escapeHtml(r.levels.excellent)}</td>
+        </tr>
+      `).join("");
+
+      panel.innerHTML = `
+        <article class="card">
+          <h2 class="section-title"><span class="section-title-accent"></span>Synthèse du barème (sur ${totalPoints} points)</h2>
+          <div class="rubric-bars">${barsHtml}</div>
+          <div class="rubric-total-banner">
+            <span>Total général du barème</span>
+            <span>${totalPoints} / ${totalPoints} points (100 %)</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2 class="section-title"><span class="section-title-accent"></span>Grille d'évaluation matricielle (4 niveaux)</h2>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th style="min-width:210px;">Critère</th>
+                  <th class="lvl-insuffisant" style="min-width:185px;">Insuffisant</th>
+                  <th class="lvl-satisfaisant" style="min-width:185px;">Satisfaisant</th>
+                  <th class="lvl-tresbien" style="min-width:185px;">Très bien</th>
+                  <th class="lvl-excellent" style="min-width:185px;">Excellent</th>
+                </tr>
+              </thead>
+              <tbody>${matrixRowsHtml}</tbody>
+            </table>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ==========================================================================
+       ONGLET 4 — DÉPÔT, COMPTE À REBOURS, NOMMAGE & CHECKLIST
+       ========================================================================== */
+    function renderDepositTab() {
+      const panel = document.getElementById("panel-depot");
+      const urlValid = isValidHttpUrl(CONFIG.depositUrl);
+      const safeUrl = urlValid ? CONFIG.depositUrl.trim() : "";
+
+      const depositBlockHtml = urlValid
+        ? `
+          <p>Les livrables complets doivent être déposés sur le dossier Google Drive officiel <strong>${escapeHtml(CONFIG.deadlineLabel)}</strong>.</p>
+          <div class="deposit-actions">
+            <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary-red">
+              Ouvrir le dossier de dépôt Google Drive
+            </a>
+            <button type="button" class="btn-secondary" id="btn-copy-deposit-url">
+              Copier l'URL du dossier
+            </button>
+          </div>
+        `
+        : `
+          <div class="warning-box" role="alert">
+            Avertissement : le lien de dépôt Google Drive n'est pas configuré ou est invalide. Veuillez contacter l'enseignant responsable.
+          </div>
+          <div class="deposit-actions">
+            <button type="button" class="btn-primary-red" disabled>
+              Dépôt indisponible
+            </button>
+          </div>
+        `;
+
+      panel.innerHTML = `
+        <div class="countdown-panel" id="countdown-panel">
+          <span class="countdown-status-badge" id="countdown-badge">Dépôt ouvert</span>
+          <h2 class="countdown-heading" id="countdown-heading">Temps restant avant la remise finale (${escapeHtml(CONFIG.deadlineLabel)})</h2>
+          <div class="countdown-grid">
+            <div class="countdown-unit">
+              <span class="countdown-value" id="cd-days">00</span>
+              <span class="countdown-label">Jours</span>
+            </div>
+            <div class="countdown-unit">
+              <span class="countdown-value" id="cd-hours">00</span>
+              <span class="countdown-label">Heures</span>
+            </div>
+            <div class="countdown-unit">
+              <span class="countdown-value" id="cd-minutes">00</span>
+              <span class="countdown-label">Minutes</span>
+            </div>
+            <div class="countdown-unit">
+              <span class="countdown-value" id="cd-seconds">00</span>
+              <span class="countdown-label">Secondes</span>
+            </div>
+          </div>
+          <p class="countdown-note" id="countdown-note">Échéance stricte : 30 Mai 2027 à 23h59:59 (heure locale).</p>
+        </div>
+
+        <article class="card">
+          <h2 class="section-title"><span class="section-title-accent"></span>Lien de dépôt officiel</h2>
+          ${depositBlockHtml}
+        </article>
+
+        <article class="card">
+          <h2 class="section-title"><span class="section-title-accent"></span>Règles de nommage &amp; générateur de noms de fichiers</h2>
+          <p>Renseignez votre numéro de groupe, vos noms et l'approche retenue (A1 ou A2) pour générer les noms de fichiers attendus :</p>
+          <div class="naming-grid">
+            <div class="form-group">
+              <label for="input-group">Numéro de groupe</label>
+              <input type="text" id="input-group" class="form-input" placeholder="Ex : G04" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label for="input-names">Noms des étudiants</label>
+              <input type="text" id="input-names" class="form-input" placeholder="Ex : BenAli_Trabelsi" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label for="input-approach">Approche choisie</label>
+              <select id="input-approach" class="form-select">
+                <option value="A1">A1 — GeoAI conversationnelle (VLM + RAG)</option>
+                <option value="A2">A2 — GeoAI décisionnelle (System One)</option>
+              </select>
+            </div>
+          </div>
+          <div class="preview-list" id="naming-previews"></div>
+        </article>
+
+        <article class="card">
+          <h2 class="section-title"><span class="section-title-accent"></span>Checklist pré-dépôt (6 points clés)</h2>
+          <p>Cochez chaque élément vérifié avant de déposer vos fichiers sur Google Drive (sauvegarde automatique dans votre navigateur).</p>
+          <ul class="checklist" id="checklist-container"></ul>
+          <div class="checklist-footer">
+            <span id="checklist-progress">0 / ${CONFIG.checklist.length} points validés</span>
+            <button type="button" class="btn-secondary" id="btn-reset-checklist">Réinitialiser la checklist</button>
+          </div>
+        </article>
+      `;
+
+      if (urlValid) {
+        document.getElementById("btn-copy-deposit-url").addEventListener("click", () => {
+          copyTextToClipboard(safeUrl, "URL du dossier Google Drive copiée !");
+        });
+      }
+
+      initNamingGenerator();
+      initChecklist();
+      startCountdown();
+    }
+
+    function initNamingGenerator() {
+      const groupInput = document.getElementById("input-group");
+      const namesInput = document.getElementById("input-names");
+      const approachSelect = document.getElementById("input-approach");
+      const container = document.getElementById("naming-previews");
+
+      function updatePreviews() {
+        const grp = sanitizeToken(groupInput.value, "G01");
+        const names = sanitizeToken(namesInput.value, "Nom1_Nom2");
+        const approach = approachSelect.value || "A1";
+
+        container.innerHTML = CONFIG.namingRules.deliverables.map((item) => {
+          const filename = item.pattern
+            .replace("{PREFIX}", CONFIG.namingRules.prefix)
+            .replace("{APPROACH}", approach)
+            .replace("{GROUP}", grp)
+            .replace("{NAMES}", names);
+
+          return `
+            <div class="preview-row">
+              <div>
+                <div style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">${escapeHtml(item.label)}</div>
+                <code class="preview-code">${escapeHtml(filename)}</code>
+              </div>
+              <button type="button" class="btn-copy-sm" data-copy="${escapeHtml(filename)}">Copier</button>
+            </div>
+          `;
+        }).join("");
+
+        container.querySelectorAll(".btn-copy-sm").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            copyTextToClipboard(btn.dataset.copy, `Nom copié : ${btn.dataset.copy}`);
+          });
+        });
+      }
+
+      groupInput.addEventListener("input", updatePreviews);
+      namesInput.addEventListener("input", updatePreviews);
+      approachSelect.addEventListener("change", updatePreviews);
+      updatePreviews();
+    }
+
+    function initChecklist() {
+      const container = document.getElementById("checklist-container");
+      const progressEl = document.getElementById("checklist-progress");
+      const resetBtn = document.getElementById("btn-reset-checklist");
+
+      let saved = {};
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) saved = JSON.parse(raw) || {};
+      } catch (e) {
+        saved = {};
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        } catch (e) {
+          // Stockage local indisponible
+        }
+      }
+
+      function renderItems() {
+        let count = 0;
+        container.innerHTML = CONFIG.checklist.map((item) => {
+          const checked = Boolean(saved[item.id]);
+          if (checked) count++;
+          return `
+            <li class="checklist-item ${checked ? "is-checked" : ""}">
+              <input type="checkbox" id="${escapeHtml(item.id)}" ${checked ? "checked" : ""}>
+              <label for="${escapeHtml(item.id)}">${escapeHtml(item.text)}</label>
+            </li>
+          `;
+        }).join("");
+
+        progressEl.textContent = `${count} / ${CONFIG.checklist.length} points validés`;
+
+        container.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          cb.addEventListener("change", () => {
+            saved[cb.id] = cb.checked;
+            persist();
+            renderItems();
+          });
+        });
+      }
+
+      resetBtn.addEventListener("click", () => {
+        saved = {};
+        persist();
+        renderItems();
+        showToast("Checklist réinitialisée.");
+      });
+
+      renderItems();
+    }
+
+    function startCountdown() {
+      const panel = document.getElementById("countdown-panel");
+      const badge = document.getElementById("countdown-badge");
+      const heading = document.getElementById("countdown-heading");
+      const note = document.getElementById("countdown-note");
+
+      const elDays = document.getElementById("cd-days");
+      const elHours = document.getElementById("cd-hours");
+      const elMinutes = document.getElementById("cd-minutes");
+      const elSeconds = document.getElementById("cd-seconds");
+
+      const deadlineTs = new Date(CONFIG.deadlineDate).getTime();
+
+      function tick() {
+        const diff = deadlineTs - Date.now();
+        if (diff <= 0) {
+          panel.classList.add("is-closed");
+          badge.textContent = "Clôturé";
+          heading.textContent = "La date limite de dépôt est dépassée";
+          note.textContent = `L'échéance (${CONFIG.deadlineLabel}) est désormais clôturée.`;
+          elDays.textContent = "00";
+          elHours.textContent = "00";
+          elMinutes.textContent = "00";
+          elSeconds.textContent = "00";
+          clearInterval(window.__countdownInterval);
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        elDays.textContent = String(days).padStart(2, "0");
+        elHours.textContent = String(hours).padStart(2, "0");
+        elMinutes.textContent = String(minutes).padStart(2, "0");
+        elSeconds.textContent = String(seconds).padStart(2, "0");
+      }
+
+      tick();
+      clearInterval(window.__countdownInterval);
+      window.__countdownInterval = setInterval(tick, 1000);
+    }
+
+    function renderFooter() {
+      const footer = document.getElementById("site-footer");
+      footer.innerHTML = `
+        <div class="container">
+          <strong>${escapeHtml(CONFIG.institution)}</strong> — ${escapeHtml(CONFIG.institutionFull)} &middot; ${escapeHtml(CONFIG.level)} &middot; ${escapeHtml(CONFIG.projectCode)}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       INITIALISATION
+       ========================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      renderHeader();
+      renderTabsNav();
+      renderPresentation();
+      renderTimeline();
+      renderRubric();
+      renderDepositTab();
+      renderFooter();
+    });
+  </script>
+</body>
+</html>
